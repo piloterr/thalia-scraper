@@ -15,8 +15,8 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Thalia Product API](#thalia-product-api) | `/v2/thalia/product` | 2 | Read one Thalia product from its URL. You get price, author or brand, and the product details. |
-| [Thalia Search API](#thalia-search-api) | `/v2/thalia/search` | 2 | Search Thalia by keyword and page books, media, and gifts. Cards include title, price, and the product link. |
+| [Thalia Product API](#thalia-product-api) | `/v2/thalia/product` | 200 | Read one Thalia product from its URL. You get price, author or brand, and the product details. |
+| [Thalia Search API](#thalia-search-api) | `/v2/thalia/search` | 200 | Search Thalia by keyword and page books, media, and gifts. Cards include title, price, and the product link. |
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ pip install requests        # Python
 
 Read one Thalia product from its URL. You get price, author or brand, and the product details.
 
-`GET | POST https://api.piloterr.com/v2/thalia/product` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/thalia/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -189,7 +189,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 Search Thalia by keyword and page books, media, and gifts. Cards include title, price, and the product link.
 
-`GET | POST https://api.piloterr.com/v2/thalia/search` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/thalia/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -368,7 +368,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/thalia/product` **2**, `/v2/thalia/search` **2**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/thalia/product` **200**, `/v2/thalia/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
 
 ### What data does the Thalia API return?
 
