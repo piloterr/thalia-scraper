@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Thalia Scraper API by Piloterr – scrape Thalia data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thalia-scraper"><img src="images/banner.png" alt="Thalia Scraper API by Piloterr – scrape Thalia data as JSON" width="100%"></a>
 </p>
 
 # Thalia Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thalia-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Thalia Scraper API** lets you extract public data from Thalia as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Thalia Product API** — Read one Thalia product from its URL.
-- **Thalia Search API** — Search Thalia by keyword and page books, media, and gifts.
+- **Thalia Product API** — Get one Thalia.de product by URL or article id: title, author, price, ISBN, format, availability and rating.
+- **Thalia Search API** — Search Thalia.de by keyword or URL and get product cards with title, author, format, price in euros, rating and links.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Thalia Product API](#thalia-product-api) | `/v2/thalia/product` | 200 | Read one Thalia product from its URL. You get price, author or brand, and the product details. |
-| [Thalia Search API](#thalia-search-api) | `/v2/thalia/search` | 200 | Search Thalia by keyword and page books, media, and gifts. Cards include title, price, and the product link. |
+| [Thalia Product API](#thalia-product-api) | `/v2/thalia/product` | 200 | Get one Thalia.de product by URL or article id |
+| [Thalia Search API](#thalia-search-api) | `/v2/thalia/search` | 200 | Search Thalia.de by keyword or URL and get product cards with title, author, format, price in euros, rating and links. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thalia-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Thalia Product API
 
-Read one Thalia product from its URL. You get price, author or brand, and the product details.
+Get one Thalia.de product by URL or article id: title, author, price, ISBN, format, availability and rating.
 
 `GET | POST https://api.piloterr.com/v2/thalia/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,8 +55,8 @@ Read one Thalia product from its URL. You get price, author or brand, and the pr
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Product URL or Thalia article id. |
-| `return_page_source` | boolean | — | When true, returns {"result": "<html>..."} instead of the parsed JSON. Default false. |
+| `query` | string | ✅ | Product URL on thalia.de, or Thalia article id (A followed by digits). A free-text keyword returns 400. |
+| `return_page_source` | boolean | — | When true, return the page HTML as {"result": "..."} instead of parsed fields. Default false. |
 
 ### Python example
 
@@ -94,9 +94,9 @@ type ThaliaProduct = {
   rating?: number;
   series?: string;
   currency?: string;
-  language?: string;
+  language?: unknown;
   subtitle?: string;
-  publisher?: string;
+  publisher?: unknown;
   page_count?: number;
   description?: string;
   availability?: string;
@@ -148,10 +148,10 @@ Example response from the API reference, abridged — real values depend on the 
   "rating": 4.9,
   "series": "Harry Potter",
   "currency": "EUR",
-  "language": "Deutsch",
+  "language": null,
   "subtitle": "Neuausgabe des Kinderbuch-Klassikers ab 10 Jahren über den bekanntesten Zauberer der Welt",
-  "publisher": "Carlsen",
-  "page_count": 352,
+  "publisher": null,
+  "page_count": null,
   "description": "Detailreiche und prachtvoll veredelte Neugestaltung aller sieben Bände Endlich wieder Schule! Einen solchen Seufzer kann nur der ausstoße…",
   "availability": "Sofort lieferbar",
   "review_count": 97,
@@ -164,30 +164,30 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `url` | string |  |
-| `isbn` | string |  |
-| `image` | string |  |
-| `price` | integer |  |
-| `title` | string |  |
-| `author` | string |  |
-| `format` | string |  |
-| `rating` | number |  |
-| `series` | string |  |
-| `currency` | string |  |
-| `language` | string |  |
-| `subtitle` | string |  |
-| `publisher` | string |  |
-| `page_count` | integer |  |
-| `description` | string |  |
-| `availability` | string |  |
-| `review_count` | integer |  |
-| `price_display` | string |  |
-| `publication_date` | string |  |
+| `id` | string | Thalia article id. |
+| `url` | string | Canonical product URL. |
+| `isbn` | string | ISBN. |
+| `image` | string | Cover image URL. |
+| `price` | integer | Current price. |
+| `title` | string | Product title. |
+| `author` | string | Author names, comma separated. |
+| `format` | string | Selected format or binding. |
+| `rating` | number | Average rating. |
+| `series` | string | Series name. |
+| `currency` | string | EUR when a price is present. |
+| `language` | null | Language. |
+| `subtitle` | string | Line under the title. |
+| `publisher` | null | Publisher name. |
+| `page_count` | number | Number of pages. |
+| `description` | string | Product description. |
+| `availability` | string | Stock label, in German. |
+| `review_count` | integer | Number of reviews. |
+| `price_display` | string | Price with cents and euro sign. |
+| `publication_date` | string | Publication date, YYYY-MM-DD. |
 
 ## Thalia Search API
 
-Search Thalia by keyword and page books, media, and gifts. Cards include title, price, and the product link.
+Search Thalia.de by keyword or URL and get product cards with title, author, format, price in euros, rating and links.
 
 `GET | POST https://api.piloterr.com/v2/thalia/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -195,9 +195,9 @@ Search Thalia by keyword and page books, media, and gifts. Cards include title, 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Keyword or a thalia.de search URL (/suche or a category URL). A product URL returns 400. |
-| `page` | number | — | Page number, from 1. Sent to Thalia as the query parameter p. Default 1. |
-| `return_page_source` | boolean | — | When true, returns {"result": "<html>..."} instead of the parsed JSON. Default false. |
+| `query` | string | ✅ | Keyword, or a thalia.de search URL (/suche) or category URL. A product URL returns 400. |
+| `page` | number | — | Page number, from 1. Default 1. |
+| `return_page_source` | boolean | — | When true, returns the page HTML in result instead of parsed JSON. Default false. |
 
 ### Python example
 
@@ -210,7 +210,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/thalia/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "Harry Potter",
+        "query": "Python Programmierung",
     },
     timeout=120,
 )
@@ -242,12 +242,12 @@ type ThaliaSearch = {
     page?: number;
     per_page?: number;
     total_pages?: number;
-    total_results?: unknown;
+    total_results?: number;
   };
 };
 
 const params = new URLSearchParams({
-  "query": "Harry Potter",
+  "query": "Python Programmierung",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/thalia/search?${params}`, {
@@ -268,7 +268,7 @@ POST https://api.piloterr.com/v2/thalia/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "Harry Potter"}
+{"query": "Python Programmierung"}
 ```
 </details>
 
@@ -280,25 +280,38 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "id": "A1074644377",
-      "url": "https://www.thalia.de/shop/home/artikeldetails/A1074644377",
-      "image": "https://images.thalia.media/03/-/3aeeae4a5ce44ac39ca88cc122da4164/harry-potter-und-die-kammer-des-schreckens-harry-potter-2-gebundene-aus…",
-      "price": 18,
-      "title": "Harry Potter und die Kammer des Schreckens (Harry Potter 2)",
+      "id": "A1065228657",
+      "url": "https://www.thalia.de/shop/home/artikeldetails/A1065228657",
+      "image": "https://images.thalia.media/03/-/2efc324817ad457d9feb2070e48daff0/python-fuer-einsteiger-paperback-florian-dalwigk.jpeg",
+      "price": 19.99,
+      "title": "Python für Einsteiger",
       "author": "example",
-      "format": "Buch (Gebundene Ausgabe)",
+      "format": "Buch (Paperback)",
       "rating": 5,
       "currency": "EUR",
-      "review_count": 97,
-      "price_display": "18,00 €"
+      "review_count": 6,
+      "price_display": "19,99 €"
+    },
+    {
+      "id": "A1077598011",
+      "url": "https://www.thalia.de/shop/home/artikeldetails/A1077598011",
+      "image": "https://images.thalia.media/03/-/f1ab852d54cd4b92aff84bffb4ec7e97/retro-games-mit-python-fuer-einsteiger-taschenbuch-thomas-kaffka.jpeg",
+      "price": 26,
+      "title": "Retro-Games mit Python für Einsteiger",
+      "author": "example",
+      "format": "Buch (Taschenbuch)",
+      "rating": null,
+      "currency": "EUR",
+      "review_count": null,
+      "price_display": "26,00 €"
     }
   ],
   "pagination": {
-    "next": "https://www.thalia.de/suche?sq=Harry%20potter&p=2",
+    "next": "https://www.thalia.de/suche?sq=Python%20Programmierung&p=2",
     "page": 1,
     "per_page": 24,
-    "total_pages": 258,
-    "total_results": null
+    "total_pages": 17,
+    "total_results": 388
   }
 }
 ```
@@ -307,11 +320,11 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Product cards: id, url, title, author, format, image, price, price_display, currency, rating, review_count. |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].image` | string |  |
-| `results[].price` | integer |  |
+| `results[].price` | number |  |
 | `results[].title` | string |  |
 | `results[].author` | string |  |
 | `results[].format` | string |  |
@@ -319,12 +332,12 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].currency` | string |  |
 | `results[].review_count` | integer |  |
 | `results[].price_display` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (cards on this page), total_results, total_pages and next page URL. |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
 | `pagination.total_pages` | integer |  |
-| `pagination.total_results` | null |  |
+| `pagination.total_results` | integer |  |
 
 ## Code examples in other languages
 
@@ -353,7 +366,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Thalia plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Thalia plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=thalia-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -369,7 +382,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/thalia/product` **200**, `/v2/thalia/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/thalia/product` **200**, `/v2/thalia/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=thalia-scraper) for plans.
 
 ### What data does the Thalia API return?
 
@@ -416,20 +429,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=thalia-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thalia-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thalia-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thalia-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Thalia is a trademark of its respective owner. This repository is not affiliated with or endorsed by Thalia. Examples are released under the MIT license.</sub>
